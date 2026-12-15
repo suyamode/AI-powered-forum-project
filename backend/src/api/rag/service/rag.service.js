@@ -114,6 +114,11 @@ const normalizeText = (text) =>
  * ]
  */
 const extractPages = async (buffer) => {
+  const { DOMMatrix, ImageData, Path2D } = await import("@napi-rs/canvas");
+  globalThis.DOMMatrix ??= DOMMatrix;
+  globalThis.ImageData ??= ImageData;
+  globalThis.Path2D ??= Path2D;
+
   const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: buffer });
   try {
