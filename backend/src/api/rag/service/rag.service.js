@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { db, safeExecute } from "../../../../db/config.js";
 import { BadRequestError, NotFoundError } from "../../../utils/errors/index.js";
 import {
@@ -120,6 +120,9 @@ const extractPages = async (buffer) => {
   globalThis.Path2D ??= Path2D;
 
   const { PDFParse } = await import("pdf-parse");
+  const { getPath: getPdfWorkerPath } = await import("pdf-parse/worker");
+  PDFParse.setWorker(pathToFileURL(getPdfWorkerPath()).href);
+
   const parser = new PDFParse({ data: buffer });
   try {
     const result = await parser.getText();
