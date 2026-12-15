@@ -92,12 +92,18 @@ export const removeMyAvatar = async (req, res, next) => {
  */
 export const getUserAvatar = async (req, res, next) => {
   try {
-    const { filePath } = await getAvatarFileService(req.params.userId);
+    const result = await getAvatarFileService(req.params.userId);
     res.set({
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "public, max-age=3600",
+      ...(result.contentType ? { "Content-Type": result.contentType } : {}),
     });
 
+    if (result.buffer) {
+      return res.send(result.buffer);
+    }
+
+    const { filePath } = result;
     res.sendFile(filePath, (err) => {
       if (err && !res.headersSent) {
         next(err);

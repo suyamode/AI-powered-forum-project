@@ -13,6 +13,11 @@ import {
   cosineSimilarity,
   parseEmbedding,
 } from "../../question/service/vector.service.js";
+import {
+  deleteBlob,
+  isBlobStoragePath,
+  readBlobBuffer,
+} from "../../../storage/blob-storage.js";
 
 /**
  * Reads a positive integer from an environment variable.
@@ -257,7 +262,9 @@ const storeChunksAndVectors = async (documentId, chunks, embeddings) => {
  * @throws {ServiceUnavailableError} If embedding fails.
  */
 const processDocument = async (documentId, file, cfg) => {
-  const buffer = await fs.readFile(file.path);
+  const buffer = file.blobPathname
+    ? await readBlobBuffer(file.blobPathname)
+    : await fs.readFile(file.path);
 
   // The mimetype comes from the client and can be faked, so also check the PDF magic bytes.
   if (buffer.subarray(0, 5).toString("latin1") !== "%PDF-") {
@@ -308,7 +315,11 @@ export const createDocumentFromUploadService = async (userId, file) => {
 
   // Multer already saved the file, so remove it if we reject the upload.
   if ((await countDocumentsForUser(userId)) >= cfg.maxPdfsPerUser) {
-    await fs.unlink(file.path).catch(() => {});
+    if (file.blobPathname) {
+      await deleteBlob(file.blobPathname).catch(() => {});
+    } else {
+      await fs.unlink(file.path).catch(() => {});
+    }
     throw new BadRequestError(
       `You can upload at most ${cfg.maxPdfsPerUser} PDFs. Delete one to add another.`,
     );
@@ -319,10 +330,12 @@ export const createDocumentFromUploadService = async (userId, file) => {
     .toString("utf8")
     .slice(0, 512);
   // Stored relative to UPLOAD_ROOT with forward slashes, so it doesn't depend on the OS.
-  const storagePath = path
-    .relative(UPLOAD_ROOT, file.path)
-    .split(path.sep)
-    .join("/");
+  const storagePath =
+    file.blobPathname ||
+    path
+      .relative(UPLOAD_ROOT, file.path)
+      .split(path.sep)
+      .join("/");
 
   const insertResult = await safeExecute(
     `INSERT INTO documents (user_id, title, mime_type, storage_path, byte_size, status)
@@ -344,7 +357,11 @@ export const createDocumentFromUploadService = async (userId, file) => {
       [String(err.message).slice(0, 1000), documentId], // truncated to keep the stored message short
     );
     // A failed document has no use for its file, so don't leave it on disk.
-    await fs.unlink(file.path).catch(() => {});
+    if (file.blobPathname) {
+      await deleteBlob(file.blobPathname).catch(() => {});
+    } else {
+      await fs.unlink(file.path).catch(() => {});
+    }
   }
 
   const rows = await safeExecute(
@@ -460,6 +477,16 @@ export const deleteDocumentService = async (documentId, userId) => {
   }
 
   const document = documents[0];
+
+  if (isBlobStoragePath(document.storage_path)) {
+    await deleteBlob(document.storage_path).catch(() => {});
+    await safeExecute(
+      `DELETE FROM documents
+       WHERE document_id = ? AND user_id = ?`,
+      [documentId, userId],
+    );
+    return { id: documentId };
+  }
 
   // 3. Resolve the PDF storage directory
   const uploadDirectory = getUploadRoot();

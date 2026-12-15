@@ -24,6 +24,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BadRequestError } from "../../../utils/errors/index.js";
+import {
+  isBlobConfigured,
+  uploadLocalFileToBlob,
+} from "../../../storage/blob-storage.js";
 
 // ESM modules do not define `__dirname`, so reconstruct it from `import.meta.url`.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -179,6 +183,25 @@ export const uploadSingleAvatar = (req, res, next) => {
             "Uploaded file is not a valid JPG, PNG, or WEBP image",
           ),
         );
+      }
+
+      if (
+        req.file &&
+        (process.env.VERCEL === "1" || isBlobConfigured())
+      ) {
+        const timestamp = Date.now();
+        const random = crypto.randomBytes(6).toString("hex");
+        const ext = ALLOWED_IMAGE_TYPES[req.file.mimetype].canonicalExt;
+        const pathname = `avatars/${req.user.id}/${timestamp}-${random}${ext}`;
+        const blob = await uploadLocalFileToBlob({
+          localPath: req.file.path,
+          pathname,
+          contentType: req.file.mimetype,
+        });
+        req.file.blobPathname = blob.pathname;
+        req.file.blobUrl = blob.url;
+        await fs.promises.unlink(req.file.path).catch(() => {});
+        req.file.path = undefined;
       }
       next();
     } catch (error) {

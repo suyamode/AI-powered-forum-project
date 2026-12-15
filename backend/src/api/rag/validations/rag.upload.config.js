@@ -29,6 +29,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BadRequestError } from "../../../utils/errors/index.js";
+import {
+  isBlobConfigured,
+  uploadLocalFileToBlob,
+} from "../../../storage/blob-storage.js";
 
 // This file lives in backend/src/api/rag/validations/, so going up four
 // folders gives the backend root (the folder that contains src/).
@@ -150,8 +154,26 @@ export const uploadSinglePdf = (req, res, next) => {
         await fs.promises.unlink(req.file.path).catch(() => {});
         return next(new BadRequestError("Uploaded file is not a valid PDF"));
       }
+      if (
+        req.file &&
+        (process.env.VERCEL === "1" || isBlobConfigured())
+      ) {
+        const pathname = `rag/${req.user.id}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}.pdf`;
+        const blob = await uploadLocalFileToBlob({
+          localPath: req.file.path,
+          pathname,
+          contentType: "application/pdf",
+        });
+        req.file.blobPathname = blob.pathname;
+        req.file.blobUrl = blob.url;
+        await fs.promises.unlink(req.file.path).catch(() => {});
+        req.file.path = undefined;
+      }
       next();
     } catch (error) {
+      if (req.file?.path) {
+        await fs.promises.unlink(req.file.path).catch(() => {});
+      }
       next(error);
     }
   });

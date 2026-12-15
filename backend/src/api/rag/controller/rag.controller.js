@@ -1,4 +1,8 @@
 import { StatusCodes } from "http-status-codes";
+import {
+  isBlobStoragePath,
+  readBlobBuffer,
+} from "../../../storage/blob-storage.js";
 import { BadRequestError, NotFoundError } from "../../../utils/errors/index.js";
 import {
   assertOwnedDocument,
@@ -83,6 +87,23 @@ export const getDocumentFileController = async (req, res, next) => {
       req.user.id,
       Number(req.params.documentId),
     );
+
+    if (isBlobStoragePath(document.storage_path)) {
+      let buffer;
+      try {
+        buffer = await readBlobBuffer(document.storage_path);
+      } catch {
+        return next(new NotFoundError("PDF file not found."));
+      }
+      const { ascii, encoded } = buildPdfFileName(document.title);
+      res.set({
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `inline; filename="${ascii}"; filename*=UTF-8''${encoded}`,
+        "Cache-Control": "private, no-cache",
+        "X-Content-Type-Options": "nosniff",
+      });
+      return res.send(buffer);
+    }
 
     // 2. Resolve the stored relative path to a safe location inside the upload folder
     const { relativePath } = resolveDocumentFilePath(document.storage_path);

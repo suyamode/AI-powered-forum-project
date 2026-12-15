@@ -21,6 +21,11 @@ import {
 } from "../../../utils/errors/index.js";
 import { AVATAR_UPLOAD_ROOT } from "../validations/user.upload.config.js";
 import { buildAvatarEndpointPath } from "./user.avatar.helper.js";
+import {
+  deleteBlob,
+  isBlobStoragePath,
+  readBlobBuffer,
+} from "../../../storage/blob-storage.js";
 
 const getJwtConfig = () => {
   const secret = process.env.JWT_SECRET;
@@ -89,6 +94,10 @@ export const resolveSafeAvatarPath = (storedAvatarPath) => {
  * @returns {Promise<void>}
  */
 const unlinkAvatarQuietly = async (storedAvatarPath) => {
+  if (isBlobStoragePath(storedAvatarPath)) {
+    await deleteBlob(storedAvatarPath).catch(() => {});
+    return;
+  }
   const safePath = resolveSafeAvatarPath(storedAvatarPath);
   if (!safePath) return;
 
@@ -248,14 +257,16 @@ export const updateMyProfileService = async (
  * @returns {Promise<{ user: Object }>}
  */
 export const updateMyAvatarService = async (userId, file) => {
-  if (!file?.path) {
+  if (!file?.path && !file?.blobPathname) {
     throw new BadRequestError("Please select an image file to upload.");
   }
 
-  const relativeAvatarPath = path
-    .relative(AVATAR_UPLOAD_ROOT, file.path)
-    .split(path.sep)
-    .join("/");
+  const relativeAvatarPath =
+    file.blobPathname ||
+    path
+      .relative(AVATAR_UPLOAD_ROOT, file.path)
+      .split(path.sep)
+      .join("/");
 
   try {
     const existingUser = await getUserRowOrThrow(userId);
@@ -279,7 +290,11 @@ export const updateMyAvatarService = async (userId, file) => {
       }),
     };
   } catch (error) {
-    await fs.promises.unlink(file.path).catch(() => {});
+    if (file.blobPathname) {
+      await deleteBlob(file.blobPathname).catch(() => {});
+    } else if (file.path) {
+      await fs.promises.unlink(file.path).catch(() => {});
+    }
     throw error;
   }
 };
@@ -323,6 +338,22 @@ export const getAvatarFileService = async (userId) => {
 
   if (rows.length === 0 || !rows[0].avatar_url) {
     throw new NotFoundError("Avatar not found.");
+  }
+
+  if (isBlobStoragePath(rows[0].avatar_url)) {
+    try {
+      const buffer = await readBlobBuffer(rows[0].avatar_url);
+      const ext = path.extname(rows[0].avatar_url).toLowerCase();
+      const contentType =
+        ext === ".png"
+          ? "image/png"
+          : ext === ".webp"
+            ? "image/webp"
+            : "image/jpeg";
+      return { buffer, contentType };
+    } catch {
+      throw new NotFoundError("Avatar file not found.");
+    }
   }
 
   const safePath = resolveSafeAvatarPath(rows[0].avatar_url);
