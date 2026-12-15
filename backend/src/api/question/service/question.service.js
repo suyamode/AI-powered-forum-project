@@ -31,9 +31,7 @@ export const getQuestionsService = async ({
     throw new BadRequestError("page must be a positive safe integer");
   }
 
-  const pageSize = [5, 10, 20].includes(Number(limit))
-    ? Number(limit)
-    : 10;
+  const pageSize = [5, 10, 20].includes(Number(limit)) ? Number(limit) : 10;
   const resolvedSortBy = sortBy === "popular" ? "popular" : "recent";
   const orderBy =
     resolvedSortBy === "popular"
@@ -56,9 +54,7 @@ export const getQuestionsService = async ({
     params.push(pattern, pattern);
   }
 
-  const whereSql = where.length
-    ? `WHERE ${where.join(" AND ")}`
-    : "";
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
 
   // Count all matching questions
   const countRows = await safeExecute(
@@ -102,10 +98,10 @@ export const getQuestionsService = async ({
      JOIN users u ON u.user_id = q.user_id
      LEFT JOIN answers a ON a.question_id = q.question_id
      ${whereSql}
-     GROUP BY q.question_id, u.user_id
+           GROUP BY q.question_id, u.user_id
      ORDER BY ${orderBy}
-     LIMIT ? OFFSET ?`,
-    [userId, ...params, pageSize, offset],
+     LIMIT ${pageSize} OFFSET ${offset}`,
+    [userId, ...params],
   );
 
   const questions = rows.map((r) => ({
@@ -310,10 +306,9 @@ export const voteOnQuestionService = async ({
   } else {
     const existing = existingRows[0];
     if (Number(existing.value) === value) {
-      await safeExecute(
-        `DELETE FROM question_votes WHERE vote_id = ?`,
-        [existing.vote_id],
-      );
+      await safeExecute(`DELETE FROM question_votes WHERE vote_id = ?`, [
+        existing.vote_id,
+      ]);
     } else {
       await safeExecute(
         `UPDATE question_votes SET value = ? WHERE vote_id = ?`,
@@ -668,16 +663,12 @@ export const searchQuestionsSemanticService = async ({
   };
 };
 
-
-
 /**
  * T-09: Detect potential duplicate questions.
  * Returns up to 5 questions with cosine similarity >= 0.90.
  */
- 
-export const checkQuestionDuplicationServicer = async ({
-  embedding,
-}) => {
+
+export const checkQuestionDuplicationServicer = async ({ embedding }) => {
   if (!embedding) {
     return [];
   }
@@ -708,10 +699,7 @@ export const checkQuestionDuplicationServicer = async ({
         return null;
       }
 
-      const similarity = cosineSimilarity(
-        embedding,
-        existingEmbedding,
-      );
+      const similarity = cosineSimilarity(embedding, existingEmbedding);
 
       return {
         id: row.id,
@@ -721,17 +709,12 @@ export const checkQuestionDuplicationServicer = async ({
         similarity,
       };
     })
-    .filter(
-      (question) =>
-        question !== null && question.similarity >= 0.90,
-    )
+    .filter((question) => question !== null && question.similarity >= 0.9)
     .sort((a, b) => b.similarity - a.similarity)
     .slice(0, 5);
 
   return similarQuestions;
 };
-
-
 
 /**
  * T-09: Create Question API
@@ -746,44 +729,39 @@ export const createQuestionWithVectorService = async ({
   content,
   confirmDuplicate = false,
 }) => {
-
   // Generate the embedding before checking for duplicates
-let embedding = [];
-let status = "failed";
+  let embedding = [];
+  let status = "failed";
 
-try {
-  const generatedEmbedding = await generateEmbedding(
-    title,
-    "RETRIEVAL_DOCUMENT",
-  );
+  try {
+    const generatedEmbedding = await generateEmbedding(
+      title,
+      "RETRIEVAL_DOCUMENT",
+    );
 
-  if (!generatedEmbedding.length) {
-    throw new Error("Generated embedding is empty");
+    if (!generatedEmbedding.length) {
+      throw new Error("Generated embedding is empty");
+    }
+
+    embedding = generatedEmbedding;
+    status = "ready";
+  } catch (error) {
+    console.error("Failed to generate question embedding:", error.message);
   }
 
-  embedding = generatedEmbedding;
-  status = "ready";
-} catch (error) {
-  console.error(
-    "Failed to generate question embedding:",
-    error.message,
-  );
-}
-
-// Check for potential duplicate questions
-if (status === "ready" && !confirmDuplicate) {
-  const similarQuestions =
-    await checkQuestionDuplicationServicer({
+  // Check for potential duplicate questions
+  if (status === "ready" && !confirmDuplicate) {
+    const similarQuestions = await checkQuestionDuplicationServicer({
       embedding,
     });
 
-  if (similarQuestions.length > 0) {
-    return {
-      duplicateFound: true,
-      data: similarQuestions,
-    };
+    if (similarQuestions.length > 0) {
+      return {
+        duplicateFound: true,
+        data: similarQuestions,
+      };
+    }
   }
-}
   // Step 1: Generate a random 16-character hash
   const questionHash = randomBytes(8).toString("hex");
 
@@ -794,40 +772,30 @@ if (status === "ready" && !confirmDuplicate) {
     VALUES (?, ?, ?, ?)
   `;
 
-  const result = await safeExecute(sql, [
-    questionHash,
-    userId,
-    title,
-    content,
-  ]);
+  const result = await safeExecute(sql, [questionHash, userId, title, content]);
 
   // Step 3: Retrieve the new question ID
   const questionId = result.insertId;
 
   // Step 4: Generate and save the embedding
-// Store the previously generated embedding
-try {
-  await storeQuestionVector(
-    questionId,
-    title,
-    embedding,
-    status,
-  );
-} catch (error) {
-  console.error(
-    `Failed to persist vector for question ${questionId}:`,
-    error,
-  );
-}
+  // Store the previously generated embedding
+  try {
+    await storeQuestionVector(questionId, title, embedding, status);
+  } catch (error) {
+    console.error(
+      `Failed to persist vector for question ${questionId}:`,
+      error,
+    );
+  }
   // Step 5: Return the created question
-return {
-  duplicateFound: false,
-  data: {
-    id: questionId,
-    questionHash,
-    title,
-    content,
-    userId,
-  },
+  return {
+    duplicateFound: false,
+    data: {
+      id: questionId,
+      questionHash,
+      title,
+      content,
+      userId,
+    },
   };
-}
+};
