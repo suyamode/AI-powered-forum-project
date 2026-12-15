@@ -7,7 +7,7 @@
 A full-stack forum where students ask questions, share answers, search by meaning,<br/>
 and chat with their own course PDFs, powered by Google Gemini.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-forum.selamkebu.com-F97316?style=for-the-badge)](https://forum.selamkebu.com)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-evangadi--qa--forum.vercel.app-F97316?style=for-the-badge)](https://evangadi-qa-forum.vercel.app/)
 
 ![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=flat-square&logo=vite&logoColor=white)
@@ -222,7 +222,7 @@ AI-powered-forum-project/
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/selamkebu/AI-powered-forum-project.git
+git clone https://github.com/suyamode/AI-powered-forum-project.git
 cd AI-powered-forum-project
 
 npm install --prefix backend
@@ -403,8 +403,8 @@ Please never commit `.env` files or API keys.
 
 A group project built by students of the Evangadi bootcamp.
 
-<a href="https://github.com/selamkebu/AI-powered-forum-project/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=selamkebu/AI-powered-forum-project" alt="Project contributors" />
+<a href="https://github.com/suyamode/AI-powered-forum-project/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=suyamode/AI-powered-forum-project" alt="Project contributors" />
 </a>
 
 ## 📄 License
@@ -415,7 +415,7 @@ This project is free to use, modify, and share under the [MIT License](LICENSE).
 
 <div align="center">
 
-**[Live demo](https://forum.selamkebu.com)** · **[Report a bug](https://github.com/selamkebu/AI-powered-forum-project/issues)**
+**[Live demo](https://evangadi-qa-forum.vercel.app/)** · **[Report a bug](https://github.com/suyamode/AI-powered-forum-project/issues)**
 
 If this project helped you, consider giving it a ⭐
 
