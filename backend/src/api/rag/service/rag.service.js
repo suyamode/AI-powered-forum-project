@@ -1,16 +1,18 @@
-import { PDFParse } from "pdf-parse";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db, safeExecute } from "../../../../db/config.js";
 import { BadRequestError, NotFoundError } from "../../../utils/errors/index.js";
-import { embedQueryText,embedTexts, answerFromRagChunksService } from "./ragGemini.service.js";
+import {
+  embedQueryText,
+  embedTexts,
+  answerFromRagChunksService,
+} from "./ragGemini.service.js";
 import { UPLOAD_ROOT } from "../validations/rag.upload.config.js";
 import {
   cosineSimilarity,
   parseEmbedding,
 } from "../../question/service/vector.service.js";
-
 
 /**
  * Reads a positive integer from an environment variable.
@@ -107,6 +109,7 @@ const normalizeText = (text) =>
  * ]
  */
 const extractPages = async (buffer) => {
+  const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: buffer });
   try {
     const result = await parser.getText();
@@ -351,7 +354,6 @@ export const createDocumentFromUploadService = async (userId, file) => {
   return rows[0];
 };
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_ROOT = path.resolve(__dirname, "../../../../");
 
@@ -526,7 +528,9 @@ const parseBoundedNumber = (raw, { min, max, integer = false }) => {
     return null;
   }
   const parsed = Number(raw);
-  const validType = integer ? Number.isInteger(parsed) : Number.isFinite(parsed);
+  const validType = integer
+    ? Number.isInteger(parsed)
+    : Number.isFinite(parsed);
   return validType && parsed >= min && parsed <= max ? parsed : null;
 };
 
