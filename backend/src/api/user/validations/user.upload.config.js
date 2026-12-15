@@ -21,6 +21,7 @@
 import multer from "multer";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BadRequestError } from "../../../utils/errors/index.js";
@@ -80,8 +81,11 @@ const storage = multer.diskStorage({
         new BadRequestError("Authenticated user is required for upload"),
       );
     }
-    const dir = path.join(AVATAR_UPLOAD_ROOT, String(req.user.id));
-    // Ensure `<AVATAR_UPLOAD_ROOT>/<userId>` exists without failing if already present.
+    const root =
+      process.env.VERCEL === "1"
+        ? path.join(os.tmpdir(), "ai-powered-forum", "avatars")
+        : AVATAR_UPLOAD_ROOT;
+    const dir = path.join(root, String(req.user.id));
     fs.mkdir(dir, { recursive: true }, (err) => cb(err, dir));
   },
   filename: (req, file, cb) => {

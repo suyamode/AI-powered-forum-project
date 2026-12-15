@@ -26,6 +26,7 @@
 import multer from "multer";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BadRequestError } from "../../../utils/errors/index.js";
@@ -54,11 +55,13 @@ export const UPLOAD_ROOT = path.resolve(
   process.env.RAG_UPLOAD_DIR || "uploads/rag",
 );
 const storage = multer.diskStorage({
-  // Saves to <UPLOAD_ROOT>/<userId>/. authenticateUser must run before multer so req.user exists.
+  // Vercel only allows temporary writes under /tmp; durable copies go to Blob below.
   destination: (req, file, cb) => {
-    const dir = path.join(UPLOAD_ROOT, String(req.user.id));
-    // recursive: also creates uploads/rag if missing, and does nothing if the folder exists.
-    // cb gets the error if mkdir failed, or the folder path on success.
+    const root =
+      process.env.VERCEL === "1"
+        ? path.join(os.tmpdir(), "ai-powered-forum", "rag")
+        : UPLOAD_ROOT;
+    const dir = path.join(root, String(req.user.id));
     fs.mkdir(dir, { recursive: true }, (err) => cb(err, dir));
   },
   // Never use the client's filename on disk. A random name means two uploads
