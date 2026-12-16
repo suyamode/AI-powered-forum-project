@@ -12,6 +12,8 @@ import {
   Eye,
   EyeOff,
   MessageSquare,
+  Check,
+  Circle,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/auth/auth.service.js';
@@ -38,6 +40,14 @@ export default function Auth() {
   const [successMessage, setSuccessMessage] = useState(null);
   // The Vite-prefixed variable is intentionally exposed to browser code.
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const passwordRules = [
+    { label: "At least 10 characters", valid: password.length >= 10 },
+    { label: "One lowercase letter", valid: /[a-z]/.test(password) },
+    { label: "One uppercase letter", valid: /[A-Z]/.test(password) },
+    { label: "One number", valid: /[0-9]/.test(password) },
+    { label: "One special character", valid: /[^A-Za-z0-9]/.test(password) },
+  ];
+  const isStrongPassword = passwordRules.every((rule) => rule.valid);
 
   /**
    * Handles the ID token returned by Google after the user picks an account.
@@ -217,8 +227,8 @@ export default function Auth() {
         setError("Last name must be at least 3 characters long.");
         return;
       }
-      if (password.length < 6) {
-        setError("Password must be at least 6 characters long.");
+      if (!isStrongPassword || password.length > 128) {
+        setError("Use 10–128 characters with uppercase, lowercase, a number, and a special character.");
         return;
       }
     }
@@ -530,6 +540,18 @@ export default function Auth() {
                     </div>
                   </div>
                 )}
+
+
+                  {!isLogin && !isForgotPassword && (
+                    <ul className={styles.auth__passwordRequirements} aria-label="Password requirements">
+                      {passwordRules.map((rule) => (
+                        <li key={rule.label} className={rule.valid ? styles["auth__passwordRequirement--valid"] : styles.auth__passwordRequirement}>
+                          {rule.valid ? <Check size={14} aria-hidden /> : <Circle size={14} aria-hidden />}
+                          <span>{rule.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
                 {isLogin && !isForgotPassword && googleClientId && (
                   <div className={styles.auth__socialButtons}>
