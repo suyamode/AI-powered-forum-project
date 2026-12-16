@@ -1,62 +1,28 @@
-import express from 'express';
+import express from "express";
+import { createRouterValidation } from "../../../middleware/router-validation.js";
 import {
-  registerController,
-  loginController,
-  googleLoginController,
-  requestPasswordResetController,
-  resetPasswordController,
-} from '../controller/auth.controller.js';
+  registerController, loginController, googleLoginController,
+  requestPasswordResetController, resetPasswordController,
+} from "../controller/auth.controller.js";
 import {
-  registerValidation,
-  loginValidation,
-  googleLoginValidation,
-  requestPasswordResetValidation,
-  resetPasswordValidation,
-} from '../validations/auth.validation.js';
+  registerValidation, loginValidation, googleLoginValidation,
+  requestPasswordResetValidation, resetPasswordValidation,
+} from "../validations/auth.validation.js";
 
 const router = express.Router();
 
-/**
- * @route POST /api/auth/register
- * @desc Register a new user
- * @access Public
- */
-router.post('/register', registerValidation, registerController);
+router.use(createRouterValidation([
+  { method: "POST", path: /^\/register$/, validators: registerValidation },
+  { method: "POST", path: /^\/login$/, validators: loginValidation },
+  { method: "POST", path: /^\/google$/, validators: googleLoginValidation },
+  { method: "POST", path: /^\/forgot-password$/, validators: requestPasswordResetValidation },
+  { method: "POST", path: /^\/reset-password$/, validators: resetPasswordValidation },
+]));
 
-/**
- * @route POST /api/auth/login
- * @desc Authenticate user and get token
- * @access Public
- */
-router.post('/login', loginValidation, loginController);
-
-/**
- * @route POST /api/auth/google
- * @desc Authenticate with a Google Identity Services ID token
- * @access Public
- */
-router.post('/google', googleLoginValidation, googleLoginController);
-
-/**
- * @route POST /api/auth/forgot-password
- * @desc Send a password reset link when the email belongs to an account
- * @access Public
- */
-router.post(
-  '/forgot-password',
-  requestPasswordResetValidation,
-  requestPasswordResetController,
-);
-
-/**
- * @route POST /api/auth/reset-password
- * @desc Set a new password using a one-time reset token
- * @access Public
- */
-router.post(
-  '/reset-password',
-  resetPasswordValidation,
-  resetPasswordController,
-);
+router.post("/register", registerController);
+router.post("/login", loginController);
+router.post("/google", googleLoginController);
+router.post("/forgot-password", requestPasswordResetController);
+router.post("/reset-password", resetPasswordController);
 
 export default router;
