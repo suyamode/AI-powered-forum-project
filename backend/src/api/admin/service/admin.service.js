@@ -43,6 +43,22 @@ export const updateAdminUserRoleService = async ({ userId, role, adminId }) => {
   if (Number(userId) === Number(adminId)) throw new ForbiddenError("You cannot change your own admin role.");
   const rows = await safeExecute("SELECT user_id FROM users WHERE user_id = ? LIMIT 1", [userId]);
   if (!rows.length) throw new NotFoundError("User not found.");
+  if (role === "user") {
+    const targetRows = await safeExecute(
+      "SELECT role FROM users WHERE user_id = ? LIMIT 1",
+      [userId],
+    );
+    if (targetRows[0]?.role === "admin") {
+      const adminRows = await safeExecute(
+        "SELECT COUNT(*) AS total FROM users WHERE role = 'admin'",
+        [],
+      );
+      if (Number(adminRows[0]?.total || 0) <= 1) {
+        throw new ForbiddenError("You cannot demote the last administrator.");
+      }
+    }
+  }
+
   await safeExecute("UPDATE users SET role = ? WHERE user_id = ?", [role, userId]);
   return { userId: Number(userId), role };
 };
