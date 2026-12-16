@@ -8,7 +8,6 @@
  */
 
 import { body, param } from "express-validator";
-import { validationErrorHandler } from "../../../middleware/validation-handler.js";
 
 /**
  * Builds a validation chain for trimmed profile name fields (`firstName`, `lastName`).
@@ -81,8 +80,6 @@ export const updateProfileValidation = [
     .customSanitizer((value) => value.toLowerCase()),
 
   requiredPasswordField("currentPassword", "Current password"),
-
-  validationErrorHandler,
 ];
 
 /**
@@ -95,15 +92,21 @@ export const changePasswordValidation = [
 
   requiredPasswordField("newPassword", "New password")
     .bail()
-    .isLength({ min: 6, max: 128 })
-    .withMessage("New password must be between 6 and 128 characters"),
+    .isLength({ min: 10, max: 128 })
+    .withMessage("New password must be between 10 and 128 characters")
+    .bail()
+    .matches(/[a-z]/).withMessage("New password must include a lowercase letter")
+    .bail()
+    .matches(/[A-Z]/).withMessage("New password must include an uppercase letter")
+    .bail()
+    .matches(/[0-9]/).withMessage("New password must include a number")
+    .bail()
+    .matches(/[^A-Za-z0-9]/).withMessage("New password must include a special character"),
 
   requiredPasswordField("confirmPassword", "Confirm password")
     .bail()
     .custom((value, { req }) => value === req.body.newPassword)
     .withMessage("Confirm password must match new password"),
-
-  validationErrorHandler,
 ];
 
 /**
@@ -118,6 +121,4 @@ export const userIdParamValidation = [
     .custom((value) => Number.isSafeInteger(Number(value)))
     .withMessage("User ID must be a safe integer")
     .toInt(),
-
-  validationErrorHandler,
 ];

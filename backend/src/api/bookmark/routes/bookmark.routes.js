@@ -1,5 +1,7 @@
 import express from "express";
 import { authenticateUser } from "../../../middleware/authentication.js";
+import { createRouterValidation } from "../../../middleware/router-validation.js";
+import { toggleBookmarkValidation } from "../validations/bookmark.validation.js";
 import {
   toggleBookmarkController,
   getUserBookmarksController,
@@ -7,10 +9,12 @@ import {
 
 const router = express.Router();
 
-// POST /api/bookmarks (Toggle add/remove)
-router.post("/", authenticateUser, toggleBookmarkController);
+// Run matching express-validator chains through one router-level middleware.
+router.use(createRouterValidation([
+  { method: "POST", path: /^\/$/, validators: toggleBookmarkValidation },
+]));
 
-// GET /api/bookmarks (Get all user bookmarks)
+router.post("/", authenticateUser, toggleBookmarkController);
 router.get("/", authenticateUser, getUserBookmarksController);
 
 export default router;

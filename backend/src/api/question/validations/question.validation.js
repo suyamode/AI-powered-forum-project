@@ -1,5 +1,4 @@
 import { body, param, query } from "express-validator";
-import { validationErrorHandler } from "../../../middleware/validation-handler.js";
 
 
 export const getQuestionsValidation = [
@@ -34,8 +33,6 @@ export const getQuestionsValidation = [
     .isIn(["5", "10", "20"])
     .withMessage("limit must be 5, 10, or 20")
     .toInt(),
-
-  validationErrorHandler,
 ];
 
 
@@ -49,8 +46,6 @@ export const singleQuestionValidation = [
     .optional()
     .isIn(["newest", "recommended"])
     .withMessage("answerSort must be newest or recommended"),
-
-  validationErrorHandler,
 ];
 
 export const voteQuestionValidation = [
@@ -61,7 +56,6 @@ export const voteQuestionValidation = [
   body("value")
     .isIn([1, -1])
     .withMessage("value must be 1 or -1"),
-  validationErrorHandler,
 ];
 
 /**
@@ -82,8 +76,6 @@ export const assessAnswerAgainstQuestionValidation = [
     .withMessage(
       "Answer text must be between 20 and 10000 characters for a meaningful fit check",
     ),
-
-  validationErrorHandler,
 ];
 
 /**
@@ -98,8 +90,6 @@ export const generateQuestionDraftCoachValidation = [
     .trim()
     .notEmpty()
     .withMessage("Question content is required"),
-
-  validationErrorHandler,
 ];
 
 /**
@@ -123,8 +113,6 @@ export const getSimilarQuestionsValidation = [
     .isFloat({ min: 0, max: 1 })
     .withMessage("threshold must be between 0 and 1")
     .toFloat(),
-
-  validationErrorHandler,
 ];
 
 /**
@@ -152,7 +140,6 @@ export const createQuestionValidation = [
   .optional()
   .custom((value) => typeof value === "boolean")
   .withMessage("confirmDuplicate must be a boolean"),
-  validationErrorHandler,
 ];
 
 /**
@@ -175,6 +162,4 @@ export const searchQuestionsValidation = [
     .optional()
     .isFloat({ min: 0, max: 1 })
     .withMessage("threshold must be a float between 0 and 1"),
-
-  validationErrorHandler,
 ];
