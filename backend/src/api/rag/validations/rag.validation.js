@@ -1,5 +1,4 @@
 import { body, param, query } from "express-validator";
-import { validationErrorHandler } from "../../../middleware/validation-handler.js";
 
 const documentIdRule = () =>
   param("documentId")
@@ -14,7 +13,6 @@ const documentIdRule = () =>
  */
 export const documentIdParamValidation = [
   documentIdRule(),
-  validationErrorHandler,
 ];
 
 /**
@@ -44,7 +42,6 @@ export const searchDocumentValidation = [
     .withMessage("threshold must be a number between 0 and 1")
     .bail()
     .toFloat(),
-  validationErrorHandler,
 ];
 export const deleteDocumentValidation = (req, res, next) => {
   const { documentId } = req.params;
@@ -78,5 +75,4 @@ export let queryDocumentBodyValidation = [
     .notEmpty()
     .withMessage("Some query is required")
     .bail(),
-  validationErrorHandler,
 ];
