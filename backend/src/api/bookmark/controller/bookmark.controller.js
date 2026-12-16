@@ -8,14 +8,6 @@ export const toggleBookmarkController = async (req, res, next) => {
   try {
     const { questionId } = req.body;
     const userId = req.user.id;
-
-    if (!questionId) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: "questionId is required",
-      });
-    }
-
     const result = await toggleBookmarkService({ userId, questionId });
 
     res.status(StatusCodes.OK).json({

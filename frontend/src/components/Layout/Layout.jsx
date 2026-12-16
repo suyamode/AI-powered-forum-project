@@ -6,22 +6,16 @@ import Navbar from '../Navbar/Navbar.jsx';
 import Sidebar from '../Sidebar/Sidebar.jsx';
 import styles from './Layout.module.css';
 
-/**
- * Authenticated shell: fixed sidebar + scrollable main column + footer.
- * Add new `pathname` branches below when you introduce more protected routes.
- */
 export default function Layout() {
   const location = useLocation();
   const { user, logout } = useAuth();
   const [sidebarHidden, setSidebarHidden] = useState(false);
 
-  /** True on the dashboard while a keyword (?q=) or AI (?semantic=) search is active. */
   const params = new URLSearchParams(location.search);
   const isDashboardSearch =
     location.pathname === "/dashboard" &&
     (params.has("q") || params.has("semantic"));
 
-  /** Navbar title: keep in sync with routes in `App.jsx`. */
   const getTitle = () => {
     const path = location.pathname;
     if (path === "/dashboard") return isDashboardSearch ? "Forum" : "Home";
@@ -35,7 +29,6 @@ export default function Layout() {
     return 'Forum';
   };
 
-  /** One-line context under the title (helps students orient on each screen). */
   const getSubtitle = () => {
     const path = location.pathname;
     if (path === '/dashboard')
@@ -71,9 +64,7 @@ export default function Layout() {
         </button>
       )}
       <div
-        className={`${styles.layout__content} ${
-          isProfilePage ? styles['layout__content--profileMobile'] : ''
-        }`}
+        className={`${styles.layout__content} ${sidebarHidden ? styles['layout__content--sidebarHidden'] : ''} ${isProfilePage ? styles['layout__content--profileMobile'] : ''}`}
       >
         <Navbar
           className={isProfilePage ? styles['layout__chrome--hiddenMobile'] : ''}
@@ -82,16 +73,11 @@ export default function Layout() {
           user={user}
           onLogout={logout}
         />
-        <main
-          className={`${styles.layout__main} ${
-            isProfilePage ? styles['layout__main--profileMobile'] : ''
-          }`}
-        >
+        <main className={`${styles.layout__main} ${isProfilePage ? styles['layout__main--profileMobile'] : ''}`}>
           <div className={styles.layout__mainInner}>
             <Outlet />
           </div>
         </main>
-
         <footer className={styles.layout__footer}>
           <div className={styles['layout__footer-content']}>
             <div className={styles['layout__footer-branding']}>
@@ -105,18 +91,10 @@ export default function Layout() {
               </p>
             </div>
             <nav className={styles['layout__footer-nav']}>
-              <a href='#' className={styles['layout__footer-link']}>
-                About
-              </a>
-              <a href='#' className={styles['layout__footer-link']}>
-                Privacy
-              </a>
-              <a href='#' className={styles['layout__footer-link']}>
-                Terms
-              </a>
-              <a href='#' className={styles['layout__footer-link']}>
-                Contact
-              </a>
+              <a href='#' className={styles['layout__footer-link']}>About</a>
+              <a href='#' className={styles['layout__footer-link']}>Privacy</a>
+              <a href='#' className={styles['layout__footer-link']}>Terms</a>
+              <a href='#' className={styles['layout__footer-link']}>Contact</a>
             </nav>
           </div>
         </footer>

@@ -18,6 +18,7 @@ import MyQuestions from "./pages/MyQuestions/MyQuestions";
 import QuestionDetail from "./pages/QuestionDetail/QuestionDetail";
 import SavedQuestions from "./pages/SavedQuestions/SavedQuestions";
 import RagDocuments from "./pages/RagDocuments/RagDocuments";
+import AdminManagement from "./pages/AdminManagement/AdminManagement";
 import AdminModeration from "./pages/AdminModeration/AdminModeration";
 import Profile from "./pages/Profile/Profile";
 
@@ -27,88 +28,20 @@ function App() {
       <AuthProvider>
         <ThemeToggle />
         <Routes>
-          {/* Public routes */}
           <Route path="/" element={<Landing />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-
-          {/* Protected routes with Layout */}
           <Route element={<Layout />}>
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/questions/ask"
-              element={
-                <ProtectedRoute>
-                  <PostQuestion />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/my-questions"
-              element={
-                <ProtectedRoute>
-                  <MyQuestions />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/question/:questionHash"
-              element={
-                <ProtectedRoute>
-                  <QuestionDetail />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/saved"
-              element={
-                <ProtectedRoute>
-                  <SavedQuestions />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/rag-documents"
-              element={
-                <ProtectedRoute>
-                  <RagDocuments />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/management"
-              element={
-                <ProtectedRoute>
-                  <AdminManagement />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/moderation"
-              element={
-                <ProtectedRoute>
-                  <AdminModeration />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/questions/ask" element={<ProtectedRoute><PostQuestion /></ProtectedRoute>} />
+            <Route path="/my-questions" element={<ProtectedRoute><MyQuestions /></ProtectedRoute>} />
+            <Route path="/question/:questionHash" element={<ProtectedRoute><QuestionDetail /></ProtectedRoute>} />
+            <Route path="/saved" element={<ProtectedRoute><SavedQuestions /></ProtectedRoute>} />
+            <Route path="/rag-documents" element={<ProtectedRoute><RagDocuments /></ProtectedRoute>} />
+            <Route path="/admin/management" element={<ProtectedRoute requiredRole="admin"><AdminManagement /></ProtectedRoute>} />
+            <Route path="/admin/moderation" element={<ProtectedRoute requiredRole="admin"><AdminModeration /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           </Route>
-
-          {/* Catch-all redirect */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
