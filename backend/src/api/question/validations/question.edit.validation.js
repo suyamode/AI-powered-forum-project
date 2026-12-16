@@ -1,5 +1,4 @@
 import { body, param } from "express-validator";
-import { validationErrorHandler } from "../../../middleware/validation-handler.js";
 
 export const updateQuestionValidation = [
   param("questionHash")
@@ -21,6 +20,4 @@ export const updateQuestionValidation = [
     .trim()
     .isLength({ min: 10, max: 10000 })
     .withMessage("Content must be between 10 and 10000 characters"),
-
-  validationErrorHandler,
 ];
