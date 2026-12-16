@@ -9,6 +9,8 @@ import {
   ShieldAlert,
   ChevronRight,
   SquarePen,
+  Users,
+  PanelLeftClose,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { getUserInitials, resolveAvatarUrl } from "../../lib/avatar";
@@ -25,7 +27,7 @@ const NAV_ITEMS = [
   { icon: FileText, label: "Knowledge Base", path: "/rag-documents" },
 ];
 
-export default function Sidebar({ className = "" }) {
+export default function Sidebar({ className = "", onCollapse }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
@@ -39,6 +41,11 @@ export default function Sidebar({ className = "" }) {
       ? [
           ...NAV_ITEMS,
           {
+            icon: Users,
+            label: "Management",
+            path: "/admin/management",
+          },
+          {
             icon: ShieldAlert,
             label: "Moderation",
             path: "/admin/moderation",
@@ -49,6 +56,9 @@ export default function Sidebar({ className = "" }) {
   return (
     <aside className={`${styles.sidebar} ${className}`.trim()}>
       <div className={styles.sidebar__header}>
+        <button type="button" className={styles.sidebar__collapseButton} onClick={onCollapse} aria-label="Hide sidebar" title="Hide sidebar">
+          <PanelLeftClose size={17} />
+        </button>
         <div
           className={styles.sidebar__branding}
           onClick={() => navigate("/")}
