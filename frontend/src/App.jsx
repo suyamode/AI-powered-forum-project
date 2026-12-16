@@ -83,6 +83,14 @@ function App() {
               }
             />
             <Route
+              path="/admin/management"
+              element={
+                <ProtectedRoute>
+                  <AdminManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/admin/moderation"
               element={
                 <ProtectedRoute>
