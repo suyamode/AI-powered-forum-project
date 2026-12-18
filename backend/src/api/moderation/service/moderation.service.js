@@ -107,8 +107,8 @@ export const listFlagsService = async ({
      JOIN users u ON u.user_id = COALESCE(a.user_id, q.user_id)
      WHERE f.status = ?
      ORDER BY f.created_at DESC, f.flag_id DESC
-     LIMIT ? OFFSET ?`,
-    [status, pageSize, offset],
+     LIMIT ${pageSize} OFFSET ${offset}`,
+    [status],
   );
 
   return {

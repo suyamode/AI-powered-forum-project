@@ -28,8 +28,8 @@ export const listAdminUsersService = async ({ page, limit, search = "" }) => {
     "u.email, u.role, u.is_active AS isActive, u.created_at AS createdAt, " +
     "(SELECT COUNT(*) FROM questions q WHERE q.user_id = u.user_id) AS questionCount, " +
     "(SELECT COUNT(*) FROM answers a WHERE a.user_id = u.user_id) AS answerCount " +
-    "FROM users u " + listWhere + " ORDER BY u.created_at DESC, u.user_id DESC LIMIT ? OFFSET ?",
-    [...params, pageSize, offset],
+    "FROM users u " + listWhere + ` ORDER BY u.created_at DESC, u.user_id DESC LIMIT ${pageSize} OFFSET ${offset}`,
+    params,
   );
   return {
     users: rows.map((row) => ({
@@ -89,8 +89,8 @@ export const listAdminQuestionsService = async ({ page, limit, search = "" }) =>
     "q.created_at AS createdAt, CONCAT(u.first_name, ' ', u.last_name) AS authorName, " +
     "u.email AS authorEmail, (SELECT COUNT(*) FROM answers a WHERE a.question_id = q.question_id) AS answerCount " +
     "FROM questions q JOIN users u ON u.user_id = q.user_id " + where +
-    " ORDER BY q.created_at DESC, q.question_id DESC LIMIT ? OFFSET ?",
-    [...params, pageSize, offset],
+    ` ORDER BY q.created_at DESC, q.question_id DESC LIMIT ${pageSize} OFFSET ${offset}`,
+    params,
   );
   return {
     questions: rows.map((row) => ({ ...row, id: Number(row.id), answerCount: Number(row.answerCount) })),
