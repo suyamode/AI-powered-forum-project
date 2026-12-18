@@ -1,6 +1,7 @@
 import express from "express";
 import { authenticateUser } from "../../../middleware/authentication.js";
 import { createRouterValidation } from "../../../middleware/router-validation.js";
+import { validationErrorHandler } from "../../../middleware/validation-handler.js";
 import {
   deleteQuestionController, updateQuestionController,
 } from "../controller/question.edit.controller.js";
@@ -25,23 +26,53 @@ router.use(createRouterValidation([
   { method: "GET", path: /^\/$/, validators: getQuestionsValidation },
   { method: "GET", path: /^\/search$/, validators: searchQuestionsValidation },
   { method: "POST", path: /^\/draft-coach$/, validators: generateQuestionDraftCoachValidation },
-  { method: "GET", path: /^\/[a-f0-9]{16}\/similar$/, validators: getSimilarQuestionsValidation },
-  { method: "GET", path: /^\/[a-f0-9]{16}$/, validators: singleQuestionValidation },
-  { method: "POST", path: /^\/[a-f0-9]{16}\/vote$/, validators: voteQuestionValidation },
-  { method: "POST", path: /^\/[a-f0-9]{16}\/answer-fit$/, validators: assessAnswerAgainstQuestionValidation },
-  { method: "PUT", path: /^\/[a-f0-9]{16}$/, validators: updateQuestionValidation },
-  { method: "DELETE", path: /^\/[a-f0-9]{16}$/, validators: singleQuestionValidation },
 ]));
 
 router.post("/", authenticateUser, createQuestionController);
 router.get("/", authenticateUser, getQuestionsController);
 router.get("/search", authenticateUser, searchQuestionsSemanticController);
 router.post("/draft-coach", authenticateUser, generateQuestionDraftCoachController);
-router.get("/:questionHash/similar", authenticateUser, getSimilarQuestionsController);
-router.get("/:questionHash", authenticateUser, getSingleQuestionController);
-router.post("/:questionHash/vote", authenticateUser, voteOnQuestionController);
-router.post("/:questionHash/answer-fit", authenticateUser, assessAnswerAgainstQuestionController);
-router.put("/:questionHash", authenticateUser, updateQuestionController);
-router.delete("/:questionHash", authenticateUser, deleteQuestionController);
+router.get(
+  "/:questionHash/similar",
+  authenticateUser,
+  ...getSimilarQuestionsValidation,
+  validationErrorHandler,
+  getSimilarQuestionsController,
+);
+router.get(
+  "/:questionHash",
+  authenticateUser,
+  ...singleQuestionValidation,
+  validationErrorHandler,
+  getSingleQuestionController,
+);
+router.post(
+  "/:questionHash/vote",
+  authenticateUser,
+  ...voteQuestionValidation,
+  validationErrorHandler,
+  voteOnQuestionController,
+);
+router.post(
+  "/:questionHash/answer-fit",
+  authenticateUser,
+  ...assessAnswerAgainstQuestionValidation,
+  validationErrorHandler,
+  assessAnswerAgainstQuestionController,
+);
+router.put(
+  "/:questionHash",
+  authenticateUser,
+  ...updateQuestionValidation,
+  validationErrorHandler,
+  updateQuestionController,
+);
+router.delete(
+  "/:questionHash",
+  authenticateUser,
+  ...singleQuestionValidation,
+  validationErrorHandler,
+  deleteQuestionController,
+);
 
 export default router;

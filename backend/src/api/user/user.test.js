@@ -443,6 +443,7 @@ describe("user.service", () => {
           email: "karim@example.com",
           password_hash: hash,
           role: "user",
+          is_active: 1,
           avatar_url: "12/1765000001111-xyz.webp",
         },
       ],
