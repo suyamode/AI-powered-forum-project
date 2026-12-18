@@ -43,8 +43,13 @@ const formatFileSize = (bytes) => {
   return `${(size / (1024 * 1024)).toFixed(2)} MB`;
 };
 
-const getDocumentId = (doc) =>
-  doc?.document_id ?? doc?.id ?? doc?._id ?? null;
+const getDocumentId = (doc) => {
+  const rawId = doc?.document_id ?? doc?.id ?? doc?._id ?? null;
+  if (rawId === null || rawId === undefined || rawId === "") return null;
+
+  const id = Number(rawId);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+};
 
 const sameId = (a, b) =>
   a != null && b != null && String(a) === String(b);
