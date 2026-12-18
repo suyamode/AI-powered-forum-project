@@ -474,12 +474,19 @@ export const queryDocument = async (
 ========================================================= */
 
 export const fetchPdfObjectUrl = async (documentId) => {
-  if (!documentId) {
-    throw new Error("Document ID is required.");
+  // MySQL drivers may return BIGINT identifiers as strings. Normalize the
+  // value before building the route, and reject objects/empty/unsafe IDs.
+  const normalizedId =
+    typeof documentId === "number" || typeof documentId === "string"
+      ? Number(String(documentId).trim())
+      : NaN;
+
+  if (!Number.isSafeInteger(normalizedId) || normalizedId <= 0) {
+    throw new Error("Document ID must be a positive integer.");
   }
 
   const response = await fetch(
-    `${DOCUMENTS_URL}/${encodeURIComponent(documentId)}/file`,
+    `${DOCUMENTS_URL}/${normalizedId}/file`,
     {
       method: "GET",
       headers: getHeaders(),

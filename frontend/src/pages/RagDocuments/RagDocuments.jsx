@@ -43,8 +43,20 @@ const formatFileSize = (bytes) => {
   return `${(size / (1024 * 1024)).toFixed(2)} MB`;
 };
 
-const getDocumentId = (doc) =>
-  doc?.document_id ?? doc?.id ?? doc?._id ?? null;
+const getDocumentId = (doc) => {
+  // The API's canonical field is document_id. Normalize MySQL BIGINT
+  // strings to a safe integer so every document action uses the same ID.
+  const rawId = doc?.document_id ?? doc?.id ?? doc?._id ?? null;
+  if (
+    (typeof rawId !== "number" && typeof rawId !== "string") ||
+    String(rawId).trim() === ""
+  ) {
+    return null;
+  }
+
+  const id = Number(String(rawId).trim());
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+};
 
 const sameId = (a, b) =>
   a != null && b != null && String(a) === String(b);
