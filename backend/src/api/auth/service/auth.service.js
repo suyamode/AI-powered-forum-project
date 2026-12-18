@@ -122,7 +122,7 @@ export const loginService = async ({ email, password }) => {
 
   // ADDED: role and avatar_url to the SELECT query
   const sql =
-    "SELECT user_id, first_name, last_name, email, password_hash, role, avatar_url FROM users WHERE email = ? LIMIT 1";
+    "SELECT user_id, first_name, last_name, email, password_hash, role, avatar_url, is_active FROM users WHERE email = ? LIMIT 1";
   const rows = await safeExecute(sql, [normalizedEmail]);
 
   if (rows.length === 0) {
@@ -130,6 +130,9 @@ export const loginService = async ({ email, password }) => {
   }
 
   const user = rows[0];
+  if (Number(user.is_active) !== 1) {
+    throw new UnauthenticatedError("This account has been deactivated. Contact an administrator.");
+  }
   const isMatch = await bcrypt.compare(password, user.password_hash);
 
   if (!isMatch) {
@@ -178,7 +181,7 @@ export const googleLoginService = async (credential) => {
 
   const normalizedEmail = normalizeEmail(payload.email);
   const selectSql =
-    "SELECT user_id, first_name, last_name, email, role, avatar_url FROM users WHERE email = ? LIMIT 1";
+    "SELECT user_id, first_name, last_name, email, role, avatar_url, is_active FROM users WHERE email = ? LIMIT 1";
   let rows = await safeExecute(selectSql, [normalizedEmail]);
 
   if (rows.length === 0) {
@@ -215,6 +218,7 @@ export const googleLoginService = async (credential) => {
           last_name: lastName,
           email: normalizedEmail,
           role: "user",
+          is_active: 1,
           avatar_url: payload.picture || null,
         },
       ];
@@ -234,5 +238,8 @@ export const googleLoginService = async (credential) => {
     throw new UnauthenticatedError("Google sign-in account was not found.");
   }
 
+  if (Number(rows[0].is_active) !== 1) {
+    throw new UnauthenticatedError("This account has been deactivated. Contact an administrator.");
+  }
   return buildAuthResult(rows[0]);
 };

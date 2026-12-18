@@ -1,6 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 import {
-  listAdminUsersService, updateAdminUserRoleService,
+  listAdminUsersService, updateAdminUserRoleService, updateAdminUserStatusService,
   listAdminQuestionsService, deleteAdminQuestionService,
 } from "../service/admin.service.js";
 
@@ -17,6 +17,15 @@ export const updateAdminUserRoleController = async (req, res, next) => {
       userId: Number(req.params.userId), role: req.body.role, adminId: req.user.id,
     });
     res.status(StatusCodes.OK).json({ success: true, message: "User role updated.", data });
+  } catch (error) { next(error); }
+};
+
+export const updateAdminUserStatusController = async (req, res, next) => {
+  try {
+    const data = await updateAdminUserStatusService({
+      userId: Number(req.params.userId), isActive: req.body.isActive, adminId: req.user.id,
+    });
+    res.status(StatusCodes.OK).json({ success: true, message: "User account status updated.", data });
   } catch (error) { next(error); }
 };
 

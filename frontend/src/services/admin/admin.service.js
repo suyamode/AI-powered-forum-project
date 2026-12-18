@@ -17,6 +17,10 @@ async function updateUserRole(userId, role) {
   try { return (await apiClient.patch("/api/admin/management/users/" + userId + "/role", { role })).data.data; }
   catch (error) { throw toAdminError(error); }
 }
+async function updateUserStatus(userId, isActive) {
+  try { return (await apiClient.patch("/api/admin/management/users/" + userId + "/status", { isActive })).data.data; }
+  catch (error) { throw toAdminError(error); }
+}
 async function listQuestions(params = {}) {
   try { return (await apiClient.get("/api/admin/management/questions", { params })).data.data; }
   catch (error) { throw toAdminError(error); }
@@ -26,4 +30,4 @@ async function deleteQuestion(questionHash) {
   catch (error) { throw toAdminError(error); }
 }
 
-export const adminService = { listUsers, updateUserRole, listQuestions, deleteQuestion };
+export const adminService = { listUsers, updateUserRole, updateUserStatus, listQuestions, deleteQuestion };
