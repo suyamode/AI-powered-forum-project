@@ -5,6 +5,7 @@ import questionRoutes from "./question/routes/question.routes.js";
 import answerRoutes from "./answer/routes/answer.routes.js";
 import ragRoutes from "./rag/routes/rag.routes.js";
 import moderationRoutes from "./moderation/routes/moderation.routes.js";
+import adminManagementRoutes from "./admin/routes/admin.routes.js";
 import notificationRoutes from "./notification/routes/notification.routes.js";
 import userRoutes from "./user/routes/user.routes.js";
 
@@ -27,6 +28,7 @@ mainRouter.use("/rag", ragRoutes);
 
 // Admin moderation routes
 mainRouter.use("/admin", moderationRoutes);
+mainRouter.use("/admin/management", adminManagementRoutes);
 
 // Notification routes
 mainRouter.use("/notifications", notificationRoutes);

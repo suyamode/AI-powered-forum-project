@@ -3,14 +3,13 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import styles from './ProtectedRoute.module.css';
 
 /**
- * Wraps protected pages and redirects unauthenticated users to the login page,
- * preserving the original URL for post-login redirection.
+ * Protects authenticated pages and optionally restricts them to a role.
+ * Admin API endpoints enforce authorization independently on the server.
  */
-export default function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+export default function ProtectedRoute({ children, requiredRole }) {
+  const { isAuthenticated, loading, user } = useAuth();
   const location = useLocation();
 
-  // Session restore: show a neutral full-page loader (no route flash).
   if (loading) {
     return (
       <div className={styles.protectedRoute__screen} role='status'>
@@ -20,11 +19,13 @@ export default function ProtectedRoute({ children }) {
     );
   }
 
-  // Redirect to /auth if not authenticated, preserving the original URL
   if (!isAuthenticated) {
     return <Navigate to='/auth' state={{ from: location }} replace />;
   }
 
-  // Render children if authenticated
+  if (requiredRole && user?.role !== requiredRole) {
+    return <Navigate to='/dashboard' replace />;
+  }
+
   return children;
 }

@@ -479,3 +479,6 @@
         display: flex;
     }
 }
+.sidebar__collapseButton { display:flex; align-items:center; justify-content:center; margin:0 0 .65rem auto; width:2rem; height:2rem; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); color:var(--text-secondary); cursor:pointer; }
+.sidebar__collapseButton:hover { color:var(--primary); background:var(--surface-hover); }
+@media(max-width:768px) { .sidebar__collapseButton { display:none; } }

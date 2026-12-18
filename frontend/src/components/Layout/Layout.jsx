@@ -1,24 +1,21 @@
+import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import Navbar from '../Navbar/Navbar.jsx';
 import Sidebar from '../Sidebar/Sidebar.jsx';
 import styles from './Layout.module.css';
 
-/**
- * Authenticated shell: fixed sidebar + scrollable main column + footer.
- * Add new `pathname` branches below when you introduce more protected routes.
- */
 export default function Layout() {
   const location = useLocation();
   const { user, logout } = useAuth();
+  const [sidebarHidden, setSidebarHidden] = useState(false);
 
-  /** True on the dashboard while a keyword (?q=) or AI (?semantic=) search is active. */
   const params = new URLSearchParams(location.search);
   const isDashboardSearch =
     location.pathname === "/dashboard" &&
     (params.has("q") || params.has("semantic"));
 
-  /** Navbar title: keep in sync with routes in `App.jsx`. */
   const getTitle = () => {
     const path = location.pathname;
     if (path === "/dashboard") return isDashboardSearch ? "Forum" : "Home";
@@ -27,11 +24,11 @@ export default function Layout() {
     if (path.startsWith('/question/')) return 'Discussion';
     if (path === '/rag-documents') return 'Knowledge base';
     if (path === '/admin/moderation') return 'Moderation queue';
+    if (path === '/admin/management') return 'Forum management';
     if (path === '/profile') return 'Profile settings';
     return 'Forum';
   };
 
-  /** One-line context under the title (helps students orient on each screen). */
   const getSubtitle = () => {
     const path = location.pathname;
     if (path === '/dashboard')
@@ -46,6 +43,8 @@ export default function Layout() {
       return 'Private PDF library: reader, semantic search, and AI answers with citations per document.';
     if (path === '/admin/moderation')
       return 'Review heavily downvoted questions and answers.';
+    if (path === '/admin/management')
+      return 'Manage user roles and review questions across the forum.';
     if (path === '/profile')
       return 'Manage your name, email, profile picture, and password.';
     return '';
@@ -56,12 +55,16 @@ export default function Layout() {
   return (
     <div className={styles.layout}>
       <Sidebar
-        className={isProfilePage ? styles['layout__chrome--hiddenMobile'] : ''}
+        className={`${isProfilePage ? styles['layout__chrome--hiddenMobile'] : ''} ${sidebarHidden ? styles['layout__sidebar--hidden'] : ''}`}
+        onCollapse={() => setSidebarHidden(true)}
       />
+      {sidebarHidden && (
+        <button type="button" className={styles.layout__sidebarToggle} onClick={() => setSidebarHidden(false)} aria-label="Show sidebar" title="Show sidebar">
+          <PanelLeftOpen size={18} />
+        </button>
+      )}
       <div
-        className={`${styles.layout__content} ${
-          isProfilePage ? styles['layout__content--profileMobile'] : ''
-        }`}
+        className={`${styles.layout__content} ${sidebarHidden ? styles['layout__content--sidebarHidden'] : ''} ${isProfilePage ? styles['layout__content--profileMobile'] : ''}`}
       >
         <Navbar
           className={isProfilePage ? styles['layout__chrome--hiddenMobile'] : ''}
@@ -70,16 +73,11 @@ export default function Layout() {
           user={user}
           onLogout={logout}
         />
-        <main
-          className={`${styles.layout__main} ${
-            isProfilePage ? styles['layout__main--profileMobile'] : ''
-          }`}
-        >
+        <main className={`${styles.layout__main} ${isProfilePage ? styles['layout__main--profileMobile'] : ''}`}>
           <div className={styles.layout__mainInner}>
             <Outlet />
           </div>
         </main>
-
         <footer className={styles.layout__footer}>
           <div className={styles['layout__footer-content']}>
             <div className={styles['layout__footer-branding']}>
@@ -93,18 +91,10 @@ export default function Layout() {
               </p>
             </div>
             <nav className={styles['layout__footer-nav']}>
-              <a href='#' className={styles['layout__footer-link']}>
-                About
-              </a>
-              <a href='#' className={styles['layout__footer-link']}>
-                Privacy
-              </a>
-              <a href='#' className={styles['layout__footer-link']}>
-                Terms
-              </a>
-              <a href='#' className={styles['layout__footer-link']}>
-                Contact
-              </a>
+              <a href='#' className={styles['layout__footer-link']}>About</a>
+              <a href='#' className={styles['layout__footer-link']}>Privacy</a>
+              <a href='#' className={styles['layout__footer-link']}>Terms</a>
+              <a href='#' className={styles['layout__footer-link']}>Contact</a>
             </nav>
           </div>
         </footer>
