@@ -16,12 +16,14 @@ CREATE TABLE `users` (
     `email` VARCHAR(320) NOT NULL UNIQUE,
     `password_hash` VARCHAR(255) NOT NULL,
     `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
     `avatar_url` VARCHAR(512) NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CHECK (`email` = LOWER(`email`)),
     
-    INDEX `idx_users_email` (`email`)
+    INDEX `idx_users_email` (`email`),
+    INDEX `idx_users_role_active` (`role`, `is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
