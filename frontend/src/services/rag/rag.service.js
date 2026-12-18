@@ -474,12 +474,13 @@ export const queryDocument = async (
 ========================================================= */
 
 export const fetchPdfObjectUrl = async (documentId) => {
-  if (!documentId) {
-    throw new Error("Document ID is required.");
+  const normalizedId = Number(documentId);
+  if (!Number.isSafeInteger(normalizedId) || normalizedId <= 0) {
+    throw new Error("A valid document ID is required to load the PDF.");
   }
 
   const response = await fetch(
-    `${DOCUMENTS_URL}/${encodeURIComponent(documentId)}/file`,
+    `${DOCUMENTS_URL}/${normalizedId}/file`,
     {
       method: "GET",
       headers: getHeaders(),
