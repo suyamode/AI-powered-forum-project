@@ -301,14 +301,3 @@
   }
 }
 
-
-/* Keep the page title clear of the floating restore-sidebar control. */
-.navbar--sidebarHidden {
-  padding-left: 4.5rem;
-}
-
-@media (max-width: 768px) {
-  .navbar--sidebarHidden {
-    padding-left: 1rem;
-  }
-}
