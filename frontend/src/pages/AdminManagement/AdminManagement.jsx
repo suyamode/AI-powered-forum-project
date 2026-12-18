@@ -50,6 +50,19 @@ export default function AdminManagement() {
     finally { setBusyId(null); }
   }
 
+  async function changeStatus(user) {
+    const isActive = !user.isActive;
+    const action = isActive ? "reactivate" : "deactivate";
+    if (!window.confirm("Are you sure you want to " + action + " " + user.firstName + " " + user.lastName + "'s account?")) return;
+    setBusyId(user.id); setError(""); setNotice("");
+    try {
+      await adminService.updateUserStatus(user.id, isActive);
+      setData((items) => items.map((item) => item.id === user.id ? { ...item, isActive } : item));
+      setNotice("Account " + (isActive ? "reactivated." : "deactivated."));
+    } catch (err) { setError(err.message); }
+    finally { setBusyId(null); }
+  }
+
   async function removeQuestion(question) {
     if (!window.confirm("Permanently delete “" + question.title + "” and its answers?")) return;
     setBusyId(question.questionHash); setError(""); setNotice("");
@@ -100,7 +113,9 @@ export default function AdminManagement() {
               </div>
               <div className={styles.itemActions}>
                 <span className={user.role === "admin" ? styles.adminRole : styles.userRole}>{user.role}</span>
-                <button type="button" onClick={() => changeRole(user)} disabled={busyId === user.id}>{busyId === user.id ? "Saving…" : user.role === "admin" ? "Make learner" : <><ShieldCheck size={15}/> Promote to admin</>}</button>
+                <span className={user.isActive ? styles.activeStatus : styles.disabledStatus}>{user.isActive ? "Active" : "Deactivated"}</span>
+                <button type="button" onClick={() => changeRole(user)} disabled={busyId === user.id || !user.isActive}>{busyId === user.id ? "Saving…" : user.role === "admin" ? "Make learner" : <><ShieldCheck size={15}/> Promote to admin</>}</button>
+                <button type="button" className={styles.statusButton} onClick={() => changeStatus(user)} disabled={busyId === user.id}>{user.isActive ? "Deactivate" : "Reactivate"}</button>
               </div>
             </article>
           )) : data.map((question) => (
