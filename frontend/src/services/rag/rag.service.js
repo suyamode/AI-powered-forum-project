@@ -327,6 +327,7 @@ const handleResponse = async (response) => {
         ? payload
         : payload?.message ||
           payload?.error ||
+          payload?.msg ||
           `Request failed: ${response.status}`;
 
     throw new Error(message);
@@ -501,6 +502,7 @@ export const fetchPdfObjectUrl = async (documentId) => {
         ? payload
         : payload?.message ||
           payload?.error ||
+          payload?.msg ||
           `Could not load PDF: ${response.status}`;
 
     throw new Error(message);

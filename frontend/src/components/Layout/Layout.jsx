@@ -67,7 +67,10 @@ export default function Layout() {
         className={`${styles.layout__content} ${sidebarHidden ? styles['layout__content--sidebarHidden'] : ''} ${isProfilePage ? styles['layout__content--profileMobile'] : ''}`}
       >
         <Navbar
-          className={isProfilePage ? styles['layout__chrome--hiddenMobile'] : ''}
+          className={[
+            isProfilePage ? styles['layout__chrome--hiddenMobile'] : '',
+            sidebarHidden ? styles['layout__navbar--sidebarHidden'] : '',
+          ].filter(Boolean).join(' ')}
           title={getTitle()}
           subtitle={getSubtitle()}
           user={user}
