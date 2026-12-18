@@ -30,6 +30,7 @@
   color: var(--text-primary);
   line-height: 1.25;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .navbar__pageSubtitle {
@@ -39,6 +40,7 @@
   color: var(--text-tertiary);
   line-height: 1.4;
   display: none;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 900px) {
@@ -49,6 +51,7 @@
 
 .navbar__search {
   flex: 1;
+  min-width: 0;
   max-width: 36rem;
   position: relative;
 }
@@ -135,6 +138,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
+  flex-shrink: 0;
 }
 
 .navbar__notification {
@@ -272,6 +276,26 @@
 
   .navbar__actions {
     flex-shrink: 0;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .navbar__titleBlock {
+    flex: 1 1 0;
+    max-width: calc(100% - 12rem);
+  }
+
+  .navbar__search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
   }
 }
 

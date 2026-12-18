@@ -297,6 +297,7 @@ Sign in again to open the review queue at `/admin/moderation`.
 | `GEMINI_TEXT_MODEL` | For AI | Text model; keep the value from `.env.example` |
 | `GOOGLE_CLIENT_ID` | For Google sign-in | Must match the frontend value |
 | `FRONTEND_URL` | For password reset | Base URL used in reset links |
+| `CORS_ORIGINS` | | Additional allowed frontend origins, comma-separated |
 | `SMTP_*`, `MAIL_FROM` | For password reset | Mail server settings |
 | `FLAG_SCORE_THRESHOLD` | | Score at which content is flagged (default `-5`) |
 | `RECOMMEND_*`, `RAG_*` | | Search and PDF tuning, documented in `.env.example` |

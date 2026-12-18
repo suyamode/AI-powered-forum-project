@@ -10,8 +10,14 @@ const port = process.env.PORT || 3777;
 // Middleware
 const allowedOrigins = [
   "https://forum.selamkebu.com",
+  "https://evangadi-qa-forum.vercel.app",
+  "https://ai-powered-forum-project-pi.vercel.app",
   "http://localhost:5173",
   process.env.FRONTEND_URL,
+  ...(process.env.CORS_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 ].filter(Boolean);
 
 app.use(
