@@ -10,6 +10,16 @@ export const createRouterValidation = (rules = []) => async (req, res, next) => 
   if (!rule) return next();
 
   try {
+    // Router-level middleware runs before Express matches the route, so
+    // req.params is still empty here. Populate the documentId from the
+    // already-matched URL before running param("documentId") validators.
+    if (req.params?.documentId === undefined) {
+      const documentIdMatch = req.path.match(/\/documents\/([^/]+)/);
+      if (documentIdMatch) {
+        req.params = { ...req.params, documentId: documentIdMatch[1] };
+      }
+    }
+
     for (const validator of rule.validators) await validator.run(req);
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
