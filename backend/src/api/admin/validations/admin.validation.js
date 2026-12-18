@@ -17,6 +17,12 @@ export const updateAdminUserRoleValidation = [
   body("role").isIn(["user", "admin"]).withMessage("role must be user or admin"),
 ];
 
+export const updateAdminUserStatusValidation = [
+  param("userId").isInt({ min: 1 }).withMessage("userId must be a positive integer").bail()
+    .custom((value) => Number.isSafeInteger(Number(value))).withMessage("userId must be a safe integer").toInt(),
+  body("isActive").isBoolean().withMessage("isActive must be a boolean").toBoolean(),
+];
+
 export const deleteAdminQuestionValidation = [
   param("questionHash").matches(/^[a-f0-9]{16}$/).withMessage("Question hash must be exactly 16 lowercase hexadecimal characters"),
 ];
