@@ -25,42 +25,52 @@ export const listAdminUsersService = async ({ page, limit, search = "" }) => {
   const listWhere = term ? "WHERE u.first_name LIKE ? OR u.last_name LIKE ? OR u.email LIKE ?" : "";
   const rows = await safeExecute(
     "SELECT u.user_id AS id, u.first_name AS firstName, u.last_name AS lastName, " +
-    "u.email, u.role, u.created_at AS createdAt, " +
+    "u.email, u.role, u.is_active AS isActive, u.created_at AS createdAt, " +
     "(SELECT COUNT(*) FROM questions q WHERE q.user_id = u.user_id) AS questionCount, " +
     "(SELECT COUNT(*) FROM answers a WHERE a.user_id = u.user_id) AS answerCount " +
     "FROM users u " + listWhere + " ORDER BY u.created_at DESC, u.user_id DESC LIMIT ? OFFSET ?",
     [...params, pageSize, offset],
   );
   return {
-    users: rows.map((row) => ({ ...row, id: Number(row.id), questionCount: Number(row.questionCount), answerCount: Number(row.answerCount) })),
+    users: rows.map((row) => ({
+      ...row, id: Number(row.id), isActive: Number(row.isActive) === 1,
+      questionCount: Number(row.questionCount), answerCount: Number(row.answerCount),
+    })),
     page: currentPage, limit: pageSize, total,
     hasNextPage: offset + rows.length < total, hasPreviousPage: currentPage > 1,
   };
 };
 
 export const updateAdminUserRoleService = async ({ userId, role, adminId }) => {
+  if (!Number.isSafeInteger(Number(userId)) || Number(userId) < 1) throw new BadRequestError("userId must be a positive integer");
   if (!["user", "admin"].includes(role)) throw new BadRequestError("role must be user or admin");
   if (Number(userId) === Number(adminId)) throw new ForbiddenError("You cannot change your own admin role.");
-  const rows = await safeExecute("SELECT user_id FROM users WHERE user_id = ? LIMIT 1", [userId]);
+  const rows = await safeExecute("SELECT user_id, role FROM users WHERE user_id = ? LIMIT 1", [userId]);
   if (!rows.length) throw new NotFoundError("User not found.");
-  if (role === "user") {
-    const targetRows = await safeExecute(
-      "SELECT role FROM users WHERE user_id = ? LIMIT 1",
-      [userId],
-    );
-    if (targetRows[0]?.role === "admin") {
-      const adminRows = await safeExecute(
-        "SELECT COUNT(*) AS total FROM users WHERE role = 'admin'",
-        [],
-      );
-      if (Number(adminRows[0]?.total || 0) <= 1) {
-        throw new ForbiddenError("You cannot demote the last administrator.");
-      }
-    }
+  if (rows[0].role === "admin" && role === "user") {
+    const admins = await safeExecute("SELECT COUNT(*) AS total FROM users WHERE role = 'admin' AND is_active = 1", []);
+    if (Number(admins[0]?.total || 0) <= 1) throw new ForbiddenError("You cannot demote the last active administrator.");
   }
-
   await safeExecute("UPDATE users SET role = ? WHERE user_id = ?", [role, userId]);
   return { userId: Number(userId), role };
+};
+
+export const updateAdminUserStatusService = async ({ userId, isActive, adminId }) => {
+  const numericUserId = Number(userId);
+  if (!Number.isSafeInteger(numericUserId) || numericUserId < 1) throw new BadRequestError("userId must be a positive integer");
+  if (typeof isActive !== "boolean") throw new BadRequestError("isActive must be a boolean");
+  if (numericUserId === Number(adminId) && !isActive) throw new ForbiddenError("You cannot deactivate your own account.");
+
+  const rows = await safeExecute("SELECT user_id, role, is_active FROM users WHERE user_id = ? LIMIT 1", [numericUserId]);
+  if (!rows.length) throw new NotFoundError("User not found.");
+
+  if (rows[0].role === "admin" && Number(rows[0].is_active) === 1 && !isActive) {
+    const admins = await safeExecute("SELECT COUNT(*) AS total FROM users WHERE role = 'admin' AND is_active = 1", []);
+    if (Number(admins[0]?.total || 0) <= 1) throw new ForbiddenError("You cannot deactivate the last active administrator.");
+  }
+
+  await safeExecute("UPDATE users SET is_active = ? WHERE user_id = ?", [isActive ? 1 : 0, numericUserId]);
+  return { userId: numericUserId, isActive };
 };
 
 export const listAdminQuestionsService = async ({ page, limit, search = "" }) => {
